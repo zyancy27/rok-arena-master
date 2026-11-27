@@ -4108,10 +4108,15 @@ export type Database = {
           read_ct: number
         }[]
       }
+      readable_participant_campaign_ids: { Args: never; Returns: string[] }
       record_user_activity: { Args: never; Returns: Json }
       start_direct_conversation: {
         Args: { _other_user: string }
         Returns: string
+      }
+      visible_profile_founder_badge: {
+        Args: { _profile_id: string }
+        Returns: boolean
       }
     }
     Enums: {

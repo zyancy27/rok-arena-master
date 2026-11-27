@@ -44,13 +44,11 @@ export default function UserProfile() {
       if (error) throw error;
       
       // Check founder status
-      const { data: subData } = await supabase
-        .from('user_subscriptions')
-        .select('founder_status')
-        .eq('user_id', data.id)
-        .maybeSingle();
+      const { data: founderBadge } = await supabase.rpc('visible_profile_founder_badge', {
+        _profile_id: data.id,
+      });
       
-      return { ...data, founder_badge: subData?.founder_status || false };
+      return { ...data, founder_badge: founderBadge === true };
     },
     enabled: !!username,
   });
