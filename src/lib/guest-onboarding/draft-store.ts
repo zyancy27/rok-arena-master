@@ -36,6 +36,7 @@ export interface ParsedCharacterDraft {
 }
 
 export interface GuestDraftState {
+  creationMode?: 'regular' | 'quick';
   step: 1 | 2 | 3 | 4 | 5;
   characterCount: CharacterCountBucket | null;
   basicInfo: GuestBasicInfo;
@@ -47,6 +48,7 @@ export interface GuestDraftState {
 }
 
 export const EMPTY_DRAFT: GuestDraftState = {
+  creationMode: 'regular',
   step: 2,
   characterCount: null,
   basicInfo: { name: '', nickname: '', universe: '', shortDescription: '' },

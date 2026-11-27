@@ -10,6 +10,7 @@
 export const GUIDED_DRAFT_KEY = 'ocrp-guided-create-draft';
 
 export interface GuidedCharacterDraft {
+  creationMode?: 'regular' | 'quick';
   step: 1 | 2 | 3 | 4 | 5 | 6;
 
   // Step 1 — Basics
@@ -54,6 +55,7 @@ export interface GuidedCharacterDraft {
 }
 
 export const EMPTY_GUIDED_DRAFT: GuidedCharacterDraft = {
+  creationMode: 'regular',
   step: 1,
   name: '',
   nickname: '',

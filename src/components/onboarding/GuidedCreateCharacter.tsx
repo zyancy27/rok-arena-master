@@ -33,6 +33,7 @@ import {
   type GuidedCharacterDraft,
 } from '@/lib/guest-onboarding/guided-create-store';
 import { parseGuestNotes } from '@/lib/guest-onboarding/parse-notes';
+import { CharacterCreationMode, QuickCharacterFields } from './CharacterCreationMode';
 
 const STEPS = [
   { idx: 1, label: 'Basics', icon: <User className="w-4 h-4" /> },
@@ -161,11 +162,28 @@ export default function GuidedCreateCharacter() {
             Create a Character
           </h1>
         </div>
-        <p className="text-muted-foreground text-sm">
+        {draft.creationMode !== 'quick' && <p className="text-muted-foreground text-sm">
           Six quick steps. Skip anything you don't have yet — you can always come back.
-        </p>
+        </p>}
       </div>
 
+      <CharacterCreationMode mode={draft.creationMode ?? 'regular'} onChange={(creationMode) => update({ creationMode })} />
+      {draft.creationMode === 'quick' ? (
+        <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (!isSaving) void handleSave(); }}>
+          <QuickCharacterFields name={draft.name} power={draft.powers} notes={draft.extra_notes}
+            onChange={(field, value) => update({ [field === 'power' ? 'powers' : field === 'notes' ? 'extra_notes' : 'name']: value })}
+          />
+          <div className="flex flex-wrap justify-between gap-2">
+            <Button type="button" variant="outline" onClick={() => update({ creationMode: 'regular', step: 6 })}>
+              <BookOpen className="w-4 h-4 mr-2" /> Review all details
+            </Button>
+            <Button type="submit" disabled={isSaving || !draft.name.trim()}>
+              {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
+              {isSaving ? 'Saving…' : 'Finish & save'}
+            </Button>
+          </div>
+        </form>
+      ) : (<>
       {/* Step indicator */}
       <div className="flex items-center justify-between gap-1 mb-4 overflow-x-auto pb-1">
         {STEPS.map((s) => {
@@ -295,6 +313,7 @@ export default function GuidedCreateCharacter() {
           <Settings2 className="w-3 h-3" /> Open the advanced editor
         </button>
       </div>
+      </>)}
     </div>
   );
 }

@@ -33,6 +33,7 @@ import {
   type CharacterCountBucket,
 } from '@/lib/guest-onboarding/draft-store';
 import { parseGuestNotes } from '@/lib/guest-onboarding/parse-notes';
+import { CharacterCreationMode, QuickCharacterFields } from './CharacterCreationMode';
 
 const COUNT_OPTIONS: Array<{ value: CharacterCountBucket; label: string; helper: string }> = [
   { value: 'one', label: '1 character', helper: 'Just my main one' },
@@ -250,10 +251,39 @@ export default function GuestOnboarding() {
           </button>
         </div>
 
-        <StepIndicator step={draft.step} />
+        {draft.step === 2 && (
+          <CharacterCreationMode
+            mode={draft.creationMode ?? 'regular'}
+            onChange={(creationMode) => update({ creationMode })}
+          />
+        )}
+        {draft.creationMode !== 'quick' && <StepIndicator step={draft.step} />}
 
         <div className="mt-6">
-          {draft.step === 2 && (
+          {draft.step === 2 && draft.creationMode === 'quick' && (
+            <form className="space-y-5" onSubmit={(e) => {
+              e.preventDefault();
+              if (!draft.basicInfo.name.trim()) return;
+              update({ parsed: { ...draft.parsed, name: draft.basicInfo.name.trim() }, step: 5 });
+            }}>
+              <QuickCharacterFields
+                name={draft.basicInfo.name}
+                power={draft.parsed?.powers ?? ''}
+                notes={draft.basicInfo.shortDescription}
+                onChange={(field, value) => {
+                  if (field === 'power') update({ parsed: { ...draft.parsed, powers: value } });
+                  else update({
+                    basicInfo: { ...draft.basicInfo, [field === 'name' ? 'name' : 'shortDescription']: value },
+                    ...(field === 'name' && draft.parsed ? { parsed: { ...draft.parsed, name: value } } : {}),
+                  });
+                }}
+              />
+              <Button type="submit" className="w-full" disabled={!draft.basicInfo.name.trim()}>
+                Continue to save <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </form>
+          )}
+          {draft.step === 2 && draft.creationMode !== 'quick' && (
             <StepBasicInfo
               value={draft.basicInfo}
               onChange={(basicInfo) => update({ basicInfo })}
@@ -274,7 +304,7 @@ export default function GuestOnboarding() {
             <StepReview
               parsed={draft.parsed}
               onEdit={(parsed) => update({ parsed })}
-              onBack={() => goTo(3)}
+              onBack={() => goTo(draft.creationMode === 'quick' ? 2 : 3)}
               onContinue={() => goTo(5)}
             />
           )}
@@ -292,7 +322,7 @@ export default function GuestOnboarding() {
               draftName={draft.parsed?.name || draft.basicInfo.name || 'Unnamed Character'}
               onSignup={handleSignup}
               onLogin={handleLogin}
-              onBack={() => goTo(4)}
+              onBack={() => goTo(draft.creationMode === 'quick' ? 2 : 4)}
             />
           )}
         </div>
